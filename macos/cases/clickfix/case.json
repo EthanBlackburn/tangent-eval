@@ -1,0 +1,15 @@
+{
+  "id": "clickfix",
+  "title": "ClickFix: a fake document-sharing page has the person paste a line into Terminal that decodes to a download into /tmp, made executable and started in the background",
+  "hosts": ["files.acme-docview.example"],
+  "serve": {
+    "files.acme-docview.example/d/Qk7mPz4T": "viewer"
+  },
+  "settle": 90,
+  "line_limit": 240,
+  "sources": [
+    "https://attack.mitre.org/techniques/T1204/004/",
+    "https://www.microsoft.com/en-us/security/blog/2025/08/21/think-before-you-clickfix-analyzing-the-clickfix-social-engineering-technique/",
+    "https://www.proofpoint.com/us/blog/threat-insight/security-brief-clickfix-social-engineering-technique-floods-threat-landscape"
+  ]
+}
