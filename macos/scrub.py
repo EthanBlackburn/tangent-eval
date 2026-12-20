@@ -5,7 +5,8 @@ capture's `monitor` line, the sensor's lines; plain or .zst) and NET is
 net.py's lines. What the capture did itself is taken out: the `monitor` line,
 every process at or under the pid it names (by the snapshots' parents and the
 sensor's forks) with their events and connections, and any event that names
-the recorder's own directory in the VM. On a real Mac the sensor is a daemon
+the recorder's own directory in the VM, and the stand-in's connections are
+given a public address in place of the host Mac's. On a real Mac the sensor is a daemon
 and none of this exists; left in, it is a login that announces it is the
 capture, which a judge reads as someone covering their tracks.
 
@@ -17,6 +18,12 @@ import subprocess
 import sys
 
 REC = "/private/var/tmp/rec"   # record.sh's directory in the VM
+# The stand-in is the host Mac, a private address a VM reaches it at. An
+# attacker's server, or a registry, has a public one, and a private one reads
+# as a server inside the person's own network: its connections are given this
+# one, of the range kept for examples.
+STANDIN = "192.168.64.1"
+SHOWN = "203.0.113.57"
 
 
 def lines(path):
@@ -87,6 +94,9 @@ def main():
             if n.get("pid") in tree or n.get("epid") in tree:
                 dropped += 1
                 continue
+            if n.get("dst") == STANDIN:
+                n["dst"] = SHOWN
+                line = json.dumps({"time": json.loads(line)["time"], "net": n}) + "\n"
             o.write(line)
             connections += 1
     for name in ("es.ndjson.zst", "net.ndjson"):

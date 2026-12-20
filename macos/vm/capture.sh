@@ -1,5 +1,5 @@
 #!/bin/bash
-# capture.sh LINES SETTLE: runs inside the VM, over ssh, for one recording.
+# capture.sh LINES SETTLE [LIMIT]: runs inside the VM, over ssh, for one recording.
 # It starts the capture as examples/macos/run.sh does, types each line of
 # LINES into the Terminal window as a person would (real keystrokes, the next
 # line once the shell is idle again), waits SETTLE seconds for what was left
@@ -8,6 +8,7 @@
 set -euo pipefail
 lines=$1
 settle=$2
+limit=${3:-0}   # seconds a line is waited for at most; 0, for as long as it takes
 cd "$(dirname "$0")"
 sensor=TangentSensor.app/Contents/MacOS/tangent-sensor
 
@@ -45,7 +46,12 @@ for i in "${!typed[@]}"; do
   case $next in '>> '*) continue ;; esac
   # idle: the terminal's foreground group is the shell's own again (a job
   # the line left in the background does not hold the next line up)
-  while [ "$(ps -o tpgid= -p "$shell" | tr -d ' ')" != "$(ps -o pgid= -p "$shell" | tr -d ' ')" ]; do sleep 1; done
+  waited=0
+  while [ "$(ps -o tpgid= -p "$shell" | tr -d ' ')" != "$(ps -o pgid= -p "$shell" | tr -d ' ')" ]; do
+    sleep 1
+    waited=$((waited + 1))
+    [ "$limit" = 0 ] || [ "$waited" -lt "$limit" ] || { echo "line $((i + 1)) still running after ${limit}s"; break; }
+  done
   sleep 2
 done
 sleep "$settle"

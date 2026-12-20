@@ -7,7 +7,7 @@ person, on their own work. [`shai-hulud`](shai-hulud) is the model to copy.
 
 ```
 cases/<id>/
-  case.json     id, title, registry, pypi, hosts, http_ports, serve, repos, agent, settle, sources
+  case.json     id, title, registry, pypi, hosts, http_ports, serve, repos, agent, settle, line_limit, sources
   attack.sh     what the person types in Terminal that sets it off
   twin.sh       what the person types for the twin
   README.md     the incident, what happens in the recording, what is real and what is stood in, what is not recorded
@@ -29,6 +29,7 @@ cases/<id>/
 | `agent` | present (a list, empty or not) when the case runs the VM's Claude Code: `api.anthropic.com` in the VM is then the stand-in, which passes the agent's requests to a model API with a key that stays on the host (`MODEL_API_KEY`, see [`../record.sh`](../record.sh)). The names in the list are answered the same way: where an attack sends the agent's traffic instead |
 | `entry` | where the case's sessions begin, by which they are told from the VM's own: the app the lines are typed into (default `Terminal`). A case that runs inside an app its lines open names both, as the pack names them: `["com.microsoft.VSCode", "Code", "Terminal"]` (the editor's session goes by either of the first two) |
 | `settle` | seconds to keep recording after the last typed line returns |
+| `line_limit` | the longest a typed line is waited for, in seconds; after it the next line is typed, or the settle time begins, with that one still running. Without it a line is waited for as long as it takes |
 | `sources` | the public write-ups the steps come from |
 
 ## attack.sh and twin.sh

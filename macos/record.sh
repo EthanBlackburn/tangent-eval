@@ -31,6 +31,9 @@ signed=$(codesign -dv --verbose=2 "$sensor" 2>&1 || true)
 [[ $signed == *"Authority=Developer ID Application"* ]] \
   || { echo "$sensor is not a Developer ID build: it will not start in a VM" >&2; exit 1; }
 settle=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["settle"])' "$dir/case.json")
+# `line_limit`: the longest a typed line is waited for, in seconds, before the
+# next is typed (or the settle time begins) with it still running
+limit=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("line_limit", 0))' "$dir/case.json")
 vm=rec-$case-$what
 mkdir -p "$out"
 
@@ -97,7 +100,7 @@ tar -C "$pack" -cf - ps/ps.py net/net.py agent/transcripts.py -C "$(dirname "$se
 
 # One ssh session for the whole capture: it is there before the sensor starts
 # and nothing else is sent to the VM until the sensor has stopped.
-"${vssh[@]}" "$rec/capture.sh $rec/$what.sh $settle" < /dev/null | tee "$out/capture.log"
+"${vssh[@]}" "$rec/capture.sh $rec/$what.sh $settle $limit" < /dev/null | tee "$out/capture.log"
 [ "${PIPESTATUS[0]}" = 0 ] || { echo "the capture failed: $out/capture.log" >&2; exit 1; }
 "${vssh[@]}" "cd $rec && cat ps1.ndjson monitor.ndjson ps2.ndjson es.ndjson" > "$out/es.raw.ndjson"
 "${vssh[@]}" "cat $rec/net.ndjson" > "$out/net.raw.ndjson"
